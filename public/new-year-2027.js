@@ -5,7 +5,7 @@
   const style = document.createElement('style');
   style.textContent = `
     .ny27-backdrop { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow-y: auto; padding: 24px; background: rgba(15, 23, 42, .48); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); opacity: 0; animation: ny27-fade-in .75s ease forwards; }
-    .ny27-card { position: relative; width: min(500px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; padding: clamp(28px, 5vw, 40px) clamp(20px, 5vw, 34px) 26px; border: 1px solid #e5dff0; border-radius: 18px; color: #3c3650; text-align: center; background: #fbf8ff; box-shadow: 0 22px 65px rgba(46,35,74,.2); transform: translateY(18px) scale(.985); opacity: 0; animation: ny27-pop-in .8s cubic-bezier(.2,.7,.2,1) forwards; font-family: Futura, "Century Gothic", "Trebuchet MS", Arial, sans-serif; }
+    .ny27-card { position: relative; width: min(500px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; padding: clamp(28px, 5vw, 40px) clamp(20px, 5vw, 34px) 26px; border: 1px solid #e5dff0; border-radius: 18px; color: #3c3650; text-align: center; background: rgba(251,248,255,.94); box-shadow: 0 22px 65px rgba(46,35,74,.2); transform: translateY(18px) scale(.985); opacity: 0; animation: ny27-pop-in .8s cubic-bezier(.2,.7,.2,1) forwards; font-family: Futura, "Century Gothic", "Trebuchet MS", Arial, sans-serif; }
     .ny27-card::before { content: none; }
     .ny27-content { position: relative; z-index: 1; }
     .ny27-tag { display: inline-block; color: #81739f; font: 600 11px/1.3 Futura, "Century Gothic", "Trebuchet MS", Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
@@ -51,7 +51,7 @@
       <div class="ny27-content">
         <div class="ny27-tag">Happy New Year</div>
         <h2 class="ny27-year" id="ny27-title">2027</h2>
-        <p class="ny27-subtitle" id="ny27-description">Here’s to brighter days, and rather new beginnings.</p>
+        <p class="ny27-subtitle" id="ny27-description">Here’s to brighter days and beautiful new beginnings.</p>
         <div class="ny27-actions">
           <button class="ny27-button" type="button" data-ny27="exit">Exit celebration</button>
           <button class="ny27-button ny27-primary" type="button" data-ny27="fireworks">✦ &nbsp;Play fireworks</button>
@@ -60,7 +60,6 @@
         <form class="ny27-form" data-ny27="form">
           <label class="ny27-label" for="ny27-name">Add your name to the greeting</label>
           <div class="ny27-row"><input class="ny27-input" id="ny27-name" maxlength="40" placeholder="Your name" autocomplete="name"><button class="ny27-button ny27-primary" type="submit">Create wish</button></div>
-          <p class="ny27-output" data-ny27="output" aria-live="polite"></p>
         </form>
       </div>
     </section>`;
@@ -105,17 +104,14 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const name = backdrop.querySelector('#ny27-name').value.trim() || 'A friend';
-    const websiteUrl = 'https://arihantmedicalclinic.online/';
-    const appointmentUrl = `${websiteUrl}#appointment`;
+    const websiteUrl = 'https://www.arihantmedicalclinic.online/';
     const shareUrl = `${websiteUrl}new-year-2027.html`;
-    const message = `${name} wishes you a healthy, and prosperous NEW YEAR 2027, along with the Arihant Medical Clinic Team.\n\nBook an Appointment Now: ${appointmentUrl}`;
-    const output = backdrop.querySelector('[data-ny27="output"]');
-    output.textContent = message;
+    const message = `${name} wishes you a healthy and prosperous NEW YEAR 2027, along with the Arihant Medical Clinic Team.\nWishing you an optimal homeostasis.\nBy: ${name}\n\nCreate your own Greeting | Book an Appointment Now.`;
     if (navigator.share) {
       try { await navigator.share({ title: 'Happy New Year 2027 | Arihant Medical Clinic', text: message, url: shareUrl }); }
       catch (error) { if (error.name !== 'AbortError') console.warn('Share was unavailable.', error); }
     } else if (navigator.clipboard) {
-      try { await navigator.clipboard.writeText(`${message}\n\n${shareUrl}`); output.textContent = 'Greeting and links copied to clipboard.'; }
+      try { await navigator.clipboard.writeText(`${message}\n\n${shareUrl}`); }
       catch { /* The greeting remains visible for manual copying. */ }
     }
   });
