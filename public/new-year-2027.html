@@ -129,7 +129,7 @@
         context.fillStyle = '#fff';
         context.shadowColor = 'rgba(75, 45, 15, .55)';
         context.shadowBlur = 5;
-        context.fillText(`By: ${name}`, canvas.width / 2, canvas.height * .895, canvas.width * .72);
+        context.fillText(`From: ${name}`, canvas.width / 2, canvas.height * .895, canvas.width * .72);
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         if (!blob) throw new Error('Could not create greeting image.');
         const file = new File([blob], 'arihant-new-year-2027.png', { type: 'image/png' });
