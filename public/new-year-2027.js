@@ -132,7 +132,7 @@
       preview.dataset.objectUrl = URL.createObjectURL(blob);
       preview.src = preview.dataset.objectUrl;
       preview.style.display = 'block';
-      const text = `Create your own Greeting | Book an Appointment Now.\n${shareUrl}`;
+      const text = `Arihant Medical Clinic wishes you a healthy and prosperous New Year 2027.\nCreate your own Greeting | Book an Appointment Now.\n${shareUrl}`;
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title: 'Happy New Year 2027 | Arihant Medical Clinic', text, files: [file] });
       } else {
