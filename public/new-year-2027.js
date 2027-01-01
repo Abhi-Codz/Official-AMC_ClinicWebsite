@@ -23,6 +23,7 @@
     .ny27-input { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #d9d1e7; border-radius: 9px; padding: 0 11px; color: #443d50; background: #fff; font: 14px Futura, "Century Gothic", "Trebuchet MS", Arial, sans-serif; }
     .ny27-input::placeholder { color: #9992a5; }
     .ny27-output { min-height: 18px; margin: 8px 2px 0; color: #716b7d; font: 12px/1.5 Futura, "Century Gothic", "Trebuchet MS", Arial, sans-serif; }
+    .ny27-preview { display: none; width: min(150px, 42vw); max-height: 190px; object-fit: contain; margin: 14px auto 0; border: 1px solid #e5dff0; border-radius: 8px; }
     .ny27-exit { margin-top: 0; }
     @media (max-width: 420px) {
       .ny27-backdrop { padding: 14px; }
@@ -59,7 +60,8 @@
         </div>
         <form class="ny27-form" data-ny27="form">
           <label class="ny27-label" for="ny27-name">Add your name to the greeting</label>
-          <div class="ny27-row"><input class="ny27-input" id="ny27-name" maxlength="40" placeholder="Your name" autocomplete="name"><button class="ny27-button ny27-primary" type="submit">Create wish</button></div>
+          <div class="ny27-row"><input class="ny27-input" id="ny27-name" maxlength="40" placeholder="Your name" autocomplete="name"><button class="ny27-button ny27-primary" type="submit">Create &amp; share</button></div>
+          <img class="ny27-preview" data-ny27="preview" alt="Your personalized New Year greeting preview">
         </form>
       </div>
     </section>`;
@@ -105,14 +107,44 @@
     event.preventDefault();
     const name = backdrop.querySelector('#ny27-name').value.trim() || 'A friend';
     const websiteUrl = 'https://www.arihantmedicalclinic.online/';
-    const shareUrl = `${websiteUrl}new-year-2027.html`;
-    const message = `${name} wishes you a healthy and prosperous NEW YEAR 2027, along with the Arihant Medical Clinic Team.\nWishing you an optimal homeostasis.\nBy: ${name}\n\nCreate your own Greeting | Book an Appointment Now.`;
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Happy New Year 2027 | Arihant Medical Clinic', text: message, url: shareUrl }); }
-      catch (error) { if (error.name !== 'AbortError') console.warn('Share was unavailable.', error); }
-    } else if (navigator.clipboard) {
-      try { await navigator.clipboard.writeText(`${message}\n\n${shareUrl}`); }
-      catch { /* The greeting remains visible for manual copying. */ }
+    const shareUrl = websiteUrl;
+    const image = new Image();
+    image.src = '/new-year-2027-share.png';
+    try {
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.font = `600 ${Math.round(canvas.height * .026)}px Futura, "Century Gothic", Arial, sans-serif`;
+      context.fillStyle = '#fff';
+      context.shadowColor = 'rgba(75, 45, 15, .55)';
+      context.shadowBlur = 5;
+      context.fillText(`By: ${name}`, canvas.width / 2, canvas.height * .895, canvas.width * .72);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Could not create greeting image.');
+      const file = new File([blob], 'arihant-new-year-2027.png', { type: 'image/png' });
+      const preview = backdrop.querySelector('[data-ny27="preview"]');
+      if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+      preview.dataset.objectUrl = URL.createObjectURL(blob);
+      preview.src = preview.dataset.objectUrl;
+      preview.style.display = 'block';
+      const text = `Create your own Greeting | Book an Appointment Now.\n${shareUrl}`;
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ title: 'Happy New Year 2027 | Arihant Medical Clinic', text, files: [file] });
+      } else {
+        const download = document.createElement('a');
+        download.href = preview.dataset.objectUrl;
+        download.download = file.name;
+        download.textContent = 'Download personalized greeting';
+        download.style.cssText = 'display:block;margin-top:8px;color:#655783;text-align:center;font:600 12px Futura,Arial,sans-serif';
+        if (!form.querySelector('[data-ny27="download"]')) { download.dataset.ny27 = 'download'; form.append(download); }
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') console.warn('Could not create or share greeting image.', error);
     }
   });
   document.addEventListener('keydown', function onKeyDown(event) {
