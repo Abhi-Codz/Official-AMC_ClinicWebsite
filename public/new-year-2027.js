@@ -108,7 +108,7 @@
     const name = backdrop.querySelector('#ny27-name').value.trim() || 'A friend';
     const websiteUrl = 'https://www.arihantmedicalclinic.online/';
     const image = new Image();
-    image.src = '/new-year-2027-base.png';
+    image.src = '/new-year-2027-base.png?v=2';
     try {
       await image.decode();
       const canvas = document.createElement('canvas');

@@ -115,7 +115,7 @@
       event.preventDefault();
       const name = document.getElementById('name').value.trim() || 'A friend';
       const image = new Image();
-      image.src = '/new-year-2027-base.png';
+      image.src = '/new-year-2027-base.png?v=2';
       try {
         await image.decode();
         const canvas = document.createElement('canvas');
