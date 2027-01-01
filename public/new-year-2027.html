@@ -77,7 +77,8 @@
       </div>
       <form class="wish-card" id="wish-form">
         <label for="name">Add your name to the greeting</label>
-        <div class="share-row"><input id="name" name="name" maxlength="40" placeholder="Your name" autocomplete="name"><button class="primary" type="submit">Create wish</button></div>
+        <div class="share-row"><input id="name" name="name" maxlength="40" placeholder="Your name" autocomplete="name"><button class="primary" type="submit">Create &amp; share</button></div>
+        <img id="wish-preview" alt="Personalized New Year greeting" style="display:none;width:min(160px,42vw);max-height:210px;object-fit:contain;margin:14px auto 0;border:1px solid #ffffff35;border-radius:8px">
       </form>
       <p class="hint">Make a wish. Let the new year begin.</p>
     </main>
@@ -116,12 +117,48 @@
     document.getElementById('wish-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const name = document.getElementById('name').value.trim() || 'A friend';
-      const message = `${name} wishes you a healthy and prosperous NEW YEAR 2027, along with the Arihant Medical Clinic Team.\nWishing you an optimal homeostasis.\nBy: ${name}\n\nCreate your own Greeting | Book an Appointment Now.`;
-      const shareUrl = 'https://www.arihantmedicalclinic.online/new-year-2027.html';
-      if (navigator.share) {
-        try { await navigator.share({ title: 'Happy New Year 2027 | Arihant Medical Clinic', text: message, url: shareUrl }); } catch (error) { if (error.name !== 'AbortError') console.warn('Share was unavailable.', error); }
-      } else if (navigator.clipboard) {
-        try { await navigator.clipboard.writeText(`${message}\n${shareUrl}`); } catch { /* Greeting remains available to share. */ }
+      const image = new Image();
+      image.src = '/new-year-2027-share.png';
+      try {
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.font = `600 ${Math.round(canvas.height * .026)}px Futura, "Century Gothic", Arial, sans-serif`;
+        context.fillStyle = '#fff';
+        context.shadowColor = 'rgba(75, 45, 15, .55)';
+        context.shadowBlur = 5;
+        context.fillText(`By: ${name}`, canvas.width / 2, canvas.height * .895, canvas.width * .72);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('Could not create greeting image.');
+        const file = new File([blob], 'arihant-new-year-2027.png', { type: 'image/png' });
+        const preview = document.getElementById('wish-preview');
+        if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+        preview.dataset.objectUrl = URL.createObjectURL(blob);
+        preview.src = preview.dataset.objectUrl;
+        preview.style.display = 'block';
+        const shareUrl = 'https://www.arihantmedicalclinic.online/';
+        const text = `Create your own Greeting | Book an Appointment Now.\n${shareUrl}`;
+        if (navigator.share && navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ title: 'Happy New Year 2027 | Arihant Medical Clinic', text, files: [file] });
+        } else {
+          let download = document.getElementById('wish-download');
+          if (!download) {
+            download = document.createElement('a');
+            download.id = 'wish-download';
+            download.textContent = 'Download personalized greeting';
+            download.style.cssText = 'display:block;margin-top:9px;color:#e7def5;text-align:center;font-size:13px';
+            document.getElementById('wish-form').append(download);
+          }
+          download.href = preview.dataset.objectUrl;
+          download.download = file.name;
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') console.warn('Could not create or share greeting image.', error);
       }
     });
     document.getElementById('exit').addEventListener('click', () => {
