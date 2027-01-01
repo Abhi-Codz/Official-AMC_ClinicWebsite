@@ -123,11 +123,6 @@
       context.shadowColor = 'rgba(75, 45, 15, .55)';
       context.shadowBlur = 5;
       context.fillText(`By: ${name}`, canvas.width / 2, canvas.height * .895, canvas.width * .72);
-      context.shadowBlur = 3;
-      context.font = `600 ${Math.round(canvas.height * .016)}px Futura, "Century Gothic", Arial, sans-serif`;
-      context.fillText('Create your own Greeting | Book an Appointment Now.', canvas.width / 2, canvas.height * .928, canvas.width * .84);
-      context.font = `500 ${Math.round(canvas.height * .013)}px Futura, "Century Gothic", Arial, sans-serif`;
-      context.fillText(websiteUrl, canvas.width / 2, canvas.height * .953, canvas.width * .86);
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Could not create greeting image.');
       const file = new File([blob], 'arihant-new-year-2027.png', { type: 'image/png' });
@@ -137,7 +132,7 @@
       preview.src = preview.dataset.objectUrl;
       preview.style.display = 'block';
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ title: 'Happy New Year 2027 | Arihant Medical Clinic', files: [file] });
+        await navigator.share({ text: `Create your own Greeting | Book an Appointment Now.\n${websiteUrl}`, files: [file] });
       } else {
         const download = document.createElement('a');
         download.href = preview.dataset.objectUrl;
